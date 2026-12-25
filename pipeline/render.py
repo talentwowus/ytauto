@@ -84,7 +84,7 @@ def render(script, out, voice, model_dir):
         a, rate = tts.create(sc["say"], voice=voice, speed=1.0, lang="en-gb")
         a = np.interp(np.arange(int(len(a) * SR / rate)) * rate / SR, np.arange(len(a)), a)
         clips.append(a); sc["speech"] = len(a) / SR
-        sc["dur"] = round(max(sc["speech"] + 1.4, 4.5) * FPS) / FPS
+        sc["dur"] = round(max(sc["speech"] + 1.8, 5.2) * FPS) / FPS
     total = sum(s["dur"] for s in scenes)
     n = int(total * SR); audio = np.zeros(n)
     def add(at, sig):

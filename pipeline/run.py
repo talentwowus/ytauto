@@ -115,7 +115,11 @@ def main():
     if youtube.configured():
         try: tok = youtube.token()
         except Exception as e: run["note"] = "YouTube sign-in failed: " + str(e)[:200]
-    for slot in range(args.count if args.count is not None else cfg["videos_per_day"]):
+    count = args.count
+    if count is None:   # scheduled run: make nothing until YouTube is connected
+        count = cfg["videos_per_day"] if tok else 0
+        if not tok and not run["note"]: run["note"] = "Waiting for YouTube setup; no videos made"
+    for slot in range(count):
         rec = make_one(cfg, data, tok, slot, args)
         data["videos"].append(rec)
         run["made" if rec["status"] != "failed" else "failed"] += 1
