@@ -1,55 +1,153 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shorts Studio: automated YouTube Shorts, tracked end to end</title>
+<title>Shorts Studio: a YouTube Shorts production line you can watch</title>
+<meta name="description" content="Research, script, voice, video, upload and views for YouTube Shorts, tracked step by step on one page.">
+<meta property="og:title" content="Shorts Studio"><meta property="og:description" content="A YouTube Shorts production line you can watch."><meta property="og:image" content="https://talentwowus.github.io/ytauto/assets/poster.jpg">
 <style>
-:root{--bg:#0e0e14;--card:#181822;--line:#2b2b3a;--ink:#f3f3f8;--mut:#a0a0b4;--acc:#ffd60a;--ok:#4cd28b;--bad:#ff7a70}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-header,main,footer{max-width:1040px;margin:auto;padding:16px}nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-nav a{color:var(--mut);text-decoration:none;margin-right:14px}h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:36px 0 12px}h2{margin:44px 0 12px}
-.lib{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),320px))}.mut{color:var(--mut)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.card b.num{display:block;font-size:30px;color:var(--acc)}
-.pill{border:1px solid currentColor;border-radius:99px;padding:1px 10px;font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
-video,iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:10px;background:#000}
-ol{padding-left:20px}a{color:var(--acc)}.bar{height:8px;background:var(--acc);border-radius:9px;margin-top:4px}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+@font-face{font-family:Display;src:url(assets/display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Body;src:url(assets/body.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#1b1464;--deep:#130d4a;--paper:#f3f1ff;--white:#fff;--sun:#ffc933;--coral:#ff5d73;--mint:#4fe0b0;--sky:#73c2ff;--soft:#bbb6ee}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font:17px/1.6 Body,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:inherit}:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+h1,h2,h3,.big{font-family:Display,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(32px,4.6vw,56px);font-weight:750;max-width:18ch}h3{font-size:23px;font-weight:700}
+.wrap{max-width:1140px;margin:auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:9;background:var(--deep);color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:14px}
+.logo{font:800 21px Display,system-ui;display:flex;align-items:center;gap:9px}.logo i{width:26px;height:36px;border-radius:7px;background:var(--coral);display:grid;place-items:center}
+.logo i:after{content:"";border-left:9px solid #fff;border-block:6px solid transparent;margin-left:3px}
+.links{display:flex;gap:22px}.links a{text-decoration:none;color:var(--soft);font-size:15px}.links a:hover{color:#fff}
+.hero{background:var(--ink);color:#fff;padding:64px 0 0;overflow:hidden}
+.hgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+h1{font-size:clamp(46px,7.6vw,100px);font-weight:800;font-stretch:80%;line-height:.94}
+.lead{color:var(--soft);font-size:20px;max-width:48ch;margin:24px 0 30px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:12px;margin:0 10px 10px 0;border:2px solid var(--sun)}
+.btn.fill{background:var(--sun);color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:15px;color:var(--soft)}.status span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:8px}.status span.on:before{background:var(--mint)}
+.phone{width:min(300px,80vw);margin:auto;border:10px solid #0b0730;border-radius:44px;background:#0b0730;box-shadow:18px 22px 0 var(--coral);position:relative}
+.phone video{display:block;width:100%;aspect-ratio:9/16;border-radius:34px;cursor:pointer;background:#2a1466}
+.play{position:absolute;left:0;right:0;bottom:19%;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:var(--sun);cursor:pointer}
+.play:after{content:"";display:block;margin:auto;width:0;border-left:24px solid var(--ink);border-block:15px solid transparent;transform:translateX(4px)}
+.editor{background:var(--deep);margin-top:58px;border-radius:22px 22px 0 0;padding:20px 22px 26px}
+.editor p{color:var(--soft);font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px}
+.tracks{display:grid;grid-template-columns:84px 1fr;gap:7px 12px;align-items:center;font-size:13px;color:var(--soft)}
+.lane{position:relative;display:flex;gap:3px;height:34px}
+.lane b{display:block;border-radius:6px;color:var(--ink);font-weight:700;font-size:13px;line-height:34px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer;border:0;text-align:left;font-family:inherit}
+.wave{height:26px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--sky) 0 3px,transparent 3px 7px);-webkit-mask:linear-gradient(transparent,#000 30% 70%,transparent);mask:linear-gradient(transparent,#000 30% 70%,transparent)}
+.head{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;left:0;pointer-events:none;z-index:2}
+section{padding:96px 0}.sub{max-width:62ch;margin-top:14px;font-size:19px;color:#4a438c}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;border-block:2px solid var(--ink)}
+.numbers div{padding:22px 10px}.numbers .big{display:block;font-size:clamp(40px,6vw,76px);font-weight:800}
+.steps{margin-top:48px}
+.step{display:grid;grid-template-columns:90px 1fr 1.2fr;gap:24px;padding:30px 0;border-top:2px solid #d5d0f5;align-items:start}
+.step .big{font-size:58px;font-weight:800;color:var(--coral)}.step ul{padding-left:18px;color:#4a438c}
+.dark{background:var(--ink);color:#fff}.dark .sub{color:var(--soft)}
+.clock{margin-top:40px;font:800 clamp(52px,11vw,140px)/1 Display,system-ui;font-variant-numeric:tabular-nums;color:var(--sun)}
+.day{position:relative;margin-top:54px;height:120px}.day .rail{position:absolute;top:50px;left:0;right:0;height:14px;border-radius:9px;background:var(--deep)}
+.day .pin{position:absolute;top:40px;width:6px;height:34px;border-radius:4px;background:var(--mint);transform:translateX(-50%)}
+.day .pin span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;bottom:42px;font-weight:700}
+.day .pin.low span{bottom:auto;top:42px}.day .now{background:var(--coral);width:4px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}.strip img{width:100%;border-radius:18px;display:block}.strip figcaption{font-size:15px;margin-top:8px}
+.row{display:grid;grid-template-columns:190px 1fr;gap:34px;background:var(--white);border-radius:24px;padding:24px;margin-top:28px}
+.row>video,.row>iframe,.row>img{width:100%;aspect-ratio:9/16;border:0;border-radius:16px;background:var(--ink);object-fit:cover}
+.tag{display:inline-block;background:var(--mint);border-radius:8px;padding:2px 12px;font-size:14px;font-weight:700;margin:10px 8px 0 0}.tag.bad{background:var(--coral);color:#fff}
+.chain{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:22px}
+.chain li{border-top:8px solid var(--mint);padding-top:10px;font-size:14px;color:#4a438c}.chain li.no{border-color:var(--coral)}.chain strong{display:block;color:var(--ink);font-size:16px}
+.toggle{margin-top:30px}.toggle button{font:700 15px Body,system-ui;padding:8px 18px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.toggle button:first-child{border-radius:10px 0 0 10px}.toggle button:last-child{border-radius:0 10px 10px 0;border-left:0}.toggle button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bars{margin-top:22px}.bar{display:grid;grid-template-columns:minmax(120px,330px) 1fr 60px;gap:16px;align-items:center;padding:7px 0;font-size:15px}
+.bar i{display:block;height:22px;border-radius:0 8px 8px 0;background:var(--ink);min-width:3px}.bar:first-child i{background:var(--coral)}.bar b{text-align:right;font:750 20px Display,system-ui}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}td,th{text-align:left;padding:12px 8px;border-bottom:2px solid #d5d0f5}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:44px}.road div{border-top:8px solid var(--sun);padding-top:16px}.road ul{padding-left:18px;margin-top:10px;color:var(--soft)}
+details{border-bottom:2px solid #d5d0f5;padding:18px 0;max-width:780px}summary{font:700 21px Display,system-ui;cursor:pointer}details p{margin-top:8px;color:#4a438c}
+footer{background:var(--deep);color:var(--soft);padding:44px 0;font-size:15px}footer a{margin-right:20px}
+@media(max-width:820px){.hgrid,.road{grid-template-columns:1fr}.links{display:none}.numbers{grid-template-columns:1fr 1fr}.step{grid-template-columns:54px 1fr}.step .big{font-size:40px}.step ul{grid-column:2}.strip{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.row>video,.row>iframe,.row>img{max-width:240px}.chain{grid-template-columns:1fr 1fr;gap:16px 8px}.bar{grid-template-columns:1fr 50px}.bar span{grid-column:1/-1}.tracks{grid-template-columns:60px 1fr;font-size:12px}.lane b{font-size:10px;padding:0 3px}section{padding:66px 0}.day .pin span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><nav><strong>▶ Shorts Studio</strong><span><a href="#how">How it works</a><a href="#videos">Videos</a><a href="#analytics">Analytics</a><a href="#runs">Runs</a></span></nav>
-<h1>From idea to YouTube Short,<br>every step tracked.</h1>
-<p class="mut">Picks a niche, writes a script, makes a voiced vertical video, uploads it and follows its views.</p>
-<div id="setup"></div></header>
+<nav><div class="wrap"><span class="logo"><i></i>Shorts Studio</span><div class="links"><a href="#how">How it works</a><a href="#schedule">Schedule</a><a href="#videos">Videos</a><a href="#views">Views</a><a href="#faq">Questions</a></div></div></nav>
+<header class="hero"><div class="wrap">
+ <div class="hgrid"><div>
+  <h1>Watch a YouTube Short get made.</h1>
+  <p class="lead">Shorts Studio researches a topic, writes the script, voices and animates it, sends it to YouTube and counts the views. Every step is shown here.</p>
+  <a class="btn fill" href="#videos">Follow the videos</a><a class="btn" href="#how">See how it works</a>
+  <div class="status" id="setup"></div>
+ </div>
+ <div class="phone"><video id="demo" src="assets/demo.mp4" poster="assets/poster.jpg" playsinline preload="metadata"></video><button class="play" id="play" aria-label="Play the sample video"></button></div></div>
+ <div class="editor"><p><span>The sample Short, track by track. Play it, or pick a scene.</span><span id="tc">0:00 / 0:25</span></p>
+  <div class="tracks"><span>Scenes</span><div class="lane" id="scenes"><i class="head"></i></div><span>Voice</span><div class="wave"></div><span>Captions</span><div class="lane" id="caps"><i class="head"></i></div></div></div>
+</div></header>
 <main>
-<div class="grid" id="tiles"></div>
-<h2 id="how">How it works</h2>
-<div class="grid">
-<div class="card"><h3>1. Research</h3><p class="mut">Compares views of this week's top Shorts across your niches. Before YouTube is connected it rotates the list.</p></div>
-<div class="card"><h3>2. Script</h3><p class="mut">Claude writes and fact-checks it. Without an API key a small built-in fact bank is used.</p></div>
-<div class="card"><h3>3. Video</h3><p class="mut">Animation, captions, music and a free open-source voice.</p></div>
-<div class="card"><h3>4. Upload and track</h3><p class="mut">Uploads to YouTube, private or scheduled, then records public view counts daily.</p></div></div>
-<h2 id="videos">Video pipeline</h2><div class="grid lib" id="list"></div>
-<h2 id="analytics">Analytics</h2><p class="mut" id="asof"></p><div class="card scroll"><table><thead><tr><th>Video</th><th>Published</th><th>Views</th><th>Likes</th></tr></thead><tbody id="views"></tbody></table></div>
-<h2 id="runs">Automation runs</h2><div class="card scroll"><table><thead><tr><th>Started</th><th>Made</th><th>Failed</th><th>Note</th></tr></thead><tbody id="runrows"></tbody></table></div>
-<p><a href="https://github.com/talentwowus/ytauto/actions/workflows/daily.yml">Owner: run now or see logs on GitHub</a> · <a href="https://github.com/talentwowus/ytauto/blob/main/DOCUMENTATION.md">Documentation</a></p>
-</main><footer class="mut">Shorts Studio prototype</footer>
+<section><div class="wrap"><h2>The studio so far</h2><p class="sub">Real numbers from this channel and pipeline. They change as runs happen.</p><div class="numbers" id="numbers"></div></div></section>
+<section id="how" style="padding-top:0"><div class="wrap"><h2>Four steps from a blank page to a published Short</h2><div class="steps">
+ <div class="step"><span class="big">1</span><h3>Find the topic</h3><ul><li>Compares this week's top Shorts in six fact niches</li><li>Skips the niches used most recently</li></ul></div>
+ <div class="step"><span class="big">2</span><h3>Write and check the script</h3><ul><li>Claude writes a hook and three facts, then fact-checks them</li><li>Without a Claude key, a small built-in fact list is used</li></ul></div>
+ <div class="step"><span class="big">3</span><h3>Produce the video</h3><ul><li>Vertical 1080×1920 animation with word-by-word captions</li><li>Free Kokoro voice and original background notes</li></ul></div>
+ <div class="step"><span class="big">4</span><h3>Upload and keep score</h3><ul><li>Goes to YouTube private or scheduled, labelled as AI-altered</li><li>Public views and likes are saved after each run</li></ul></div>
+</div>
+<div class="strip">
+ <figure><img src="assets/venus.jpg" alt="Animated scene about Venus" loading="lazy"><figcaption>Diagrams explain the fact</figcaption></figure>
+ <figure><img src="assets/octopus.jpg" alt="Animated octopus scene" loading="lazy"><figcaption>Characters carry the story</figcaption></figure>
+ <figure><img src="assets/cleo.jpg" alt="Timeline scene about Cleopatra" loading="lazy"><figcaption>Timelines show the gap</figcaption></figure>
+ <figure><img src="assets/ask.jpg" alt="Closing question scene" loading="lazy"><figcaption>A question invites comments</figcaption></figure></div>
+<p class="sub">These scenes come from the hand-built sample. Daily automated videos use a simpler text-led style for now.</p></div></section>
+<section class="dark" id="schedule"><div class="wrap"><h2>Next run of the production line</h2><p class="sub" id="nextnote"></p><div class="clock" id="clock">--:--:--</div>
+ <div class="day" id="day"><div class="rail"></div></div><p class="sub">One day in India time. The publish slots apply once automatic publishing is on.</p></div></section>
+<section id="videos"><div class="wrap"><h2>Every video and where it is</h2><div id="list"></div></div></section>
+<section id="views" style="padding-top:0"><div class="wrap"><h2>How the channel is doing</h2><p class="sub" id="asof"></p>
+ <div class="toggle"><button data-m="viewCount" aria-pressed="true">Views</button><button data-m="likeCount" aria-pressed="false">Likes</button></div><div class="bars" id="bars"></div>
+ <h3 style="margin-top:56px">Automation runs</h3><div class="scroll"><table><thead><tr><th>Started</th><th>Made</th><th>Failed</th><th>Note</th></tr></thead><tbody id="runrows"></tbody></table></div></div></section>
+<section class="dark"><div class="wrap"><h2>Where this is going</h2><div class="road">
+ <div><h3>Working now</h3><ul><li>Script, voice and video production</li><li>This public tracking page</li><li>First video scheduled on YouTube</li></ul></div>
+ <div><h3>Waiting for setup</h3><ul><li>Automatic upload and daily view counts</li><li>Claude-written scripts</li></ul></div>
+ <div><h3>Planned</h3><ul><li>More visual styles</li><li>Watch time and retention</li><li>Email sign-in and your own channel</li></ul></div></div></div></section>
+<section id="faq"><div class="wrap"><h2>Questions people ask</h2><div style="margin-top:30px">
+ <details><summary>Can I connect my own channel?</summary><p>Not yet. This is a prototype running one channel. Sign-in and channel connection are planned.</p></details>
+ <details><summary>Will these videos earn money on YouTube?</summary><p>There is no guarantee. YouTube does not pay for mass-produced, repetitive content, so variety and original input matter.</p></details>
+ <details><summary>Which AI is used?</summary><p>Claude for scripts when a key is set, and the open-source Kokoro model for the voice. The animation is drawn with code.</p></details>
+ <details><summary>Are uploads public straight away?</summary><p>No. They stay private until the owner reviews them or turns on scheduled publishing.</p></details></div></div></section>
+</main>
+<footer><div class="wrap"><a href="https://github.com/talentwowus/ytauto">Source code</a><a href="https://github.com/talentwowus/ytauto/blob/main/DOCUMENTATION.md">Setup guide</a><a href="https://github.com/talentwowus/ytauto/actions/workflows/daily.yml">Owner: run the pipeline</a><p style="margin-top:14px">Shorts Studio is a prototype and is not affiliated with YouTube.</p></div></footer>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const when=s=>s?new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
-const row=c=>{const r=el('tr');c.forEach(x=>{const d=el('td');d.append(x instanceof Node?x:String(x??''));r.append(d)});return r};
-const labels={failed:'Failed',ready:'Made, not uploaded','uploaded-private':'Uploaded, private',scheduled:'Scheduled or published'};
+// sample video timeline
+const v=$('demo'),btn=$('play'),DUR=25.1;
+const toggle=()=>v.paused?v.play():v.pause();btn.onclick=toggle;v.onclick=toggle;
+v.onplay=()=>{btn.hidden=true;tick()};v.onpause=()=>{btn.hidden=false};
+const mmss=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+function sync(){const p=Math.min(1,v.currentTime/(v.duration||DUR));document.querySelectorAll('.head').forEach(h=>h.style.left=p*100+'%');$('tc').textContent=mmss(v.currentTime)+' / 0:25'}
+function tick(){sync();if(!v.paused)requestAnimationFrame(tick)}v.ontimeupdate=sync;
+[['Hook',0,5,'--sun'],['Venus',5,10,'--coral'],['Octopus',10,14,'--sky'],['Cleopatra',14,21,'--mint'],['Ask',21,DUR,'--sun']].forEach(([n,a,b,c])=>{
+ const bt=el('b',n);bt.style.cssText=`flex:${b-a} 1 0;min-width:0;background:var(${c})`;bt.tabIndex=0;bt.setAttribute('role','button');
+ bt.onclick=()=>{v.currentTime=a+.1;v.play()};bt.onkeydown=e=>{if(e.key==='Enter')bt.onclick()};$('scenes').append(bt)});
+for(let i=0;i<16;i++){const b=el('b');b.style.cssText='flex:1;background:#4a42a8;height:14px;margin-top:10px';$('caps').append(b)}
+// clock: daily run 07:00 IST
+function clock(){const n=new Date(),t=new Date(n);t.setUTCHours(1,30,0,0);if(t<=n)t.setUTCDate(t.getUTCDate()+1);const s=Math.floor((t-n)/1000);
+ $('clock').textContent=[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')}
+clock();setInterval(clock,1000);
+const istMin=(new Date().getUTCHours()*60+new Date().getUTCMinutes()+330)%1440;
+[['7:00 AM make',420],['6:00 PM publish',1080],['8:30 PM publish',1230,1],['Now',istMin,1,'now']].forEach(([n,m,low,c])=>{const p=el('div',null,'pin'+(low?' low':'')+(c?' '+c:''));p.style.left=m/14.4+'%';
+ const s=el('span',n);if(m<150)s.style.transform='none';if(m>1290)s.style.transform='translateX(-100%)';p.append(s);$('day').append(p)});
+const labels={failed:'Failed',ready:'Made, not uploaded','uploaded-private':'Uploaded, private',scheduled:'Scheduled'};
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
- const vids=[...d.videos].reverse(),ch=d.channel?.videos||[];
- [['Videos made',vids.filter(v=>v.status!=='failed').length],['Sent to YouTube',vids.filter(v=>v.youtubeId).length],['Channel views',ch.reduce((a,v)=>a+v.viewCount,0).toLocaleString('en-IN')],['Failed',vids.filter(v=>v.status==='failed').length]]
-  .forEach(([k,v])=>{const c=el('div',k,'card');c.append(el('b',v,'num'));$('tiles').append(c)});
- const s=d.setup||{};[['YouTube auto-upload',s.youtube],['Claude scripts',s.claude],['Auto publish',s.autoPublish]].forEach(([k,on])=>$('setup').append(el('span',k+': '+(on?'on':'not yet'),'pill '+(on?'ok':'bad')),' '));
- vids.forEach(v=>{const c=el('div',null,'card');
-  if(v.youtubeId&&!(v.publishAt&&new Date(v.publishAt)>new Date())&&v.status!=='uploaded-private'&&/^[\w-]{11}$/.test(v.youtubeId)){const f=el('iframe');f.src='https://www.youtube.com/embed/'+v.youtubeId;f.loading='lazy';f.allowFullscreen=true;f.title=v.title;c.append(f)}
-  else if(/^videos\/[\w-]+\.mp4$/.test(v.file||'')){const p=el('video');p.src=v.file;p.controls=true;p.preload='metadata';p.playsInline=true;c.append(p)}
-  c.append(el('h3',v.title),el('span',labels[v.status]||v.status,'pill '+(v.status==='failed'?'bad':'ok')),el('p',[v.niche,v.seconds&&v.seconds+' s',v.publishAt&&'Publishes '+when(v.publishAt)].filter(Boolean).join(' · '),'mut'));
-  const ol=el('ol');v.steps.forEach(t=>{const li=el('li');li.append(el('strong',t.name+' '+(t.ok?'✓':'•'),t.ok?'ok':'bad'),el('div',t.detail,'mut'));ol.append(li)});c.append(ol);$('list').append(c)});
- const max=Math.max(1,...ch.map(v=>v.viewCount));$('asof').textContent=d.channel?.asOf?'Public videos, data from '+when(d.channel.asOf):'No data yet';
- [...ch].sort((a,b)=>b.viewCount-a.viewCount).forEach(v=>{const n=el('div',v.viewCount),bar=el('div',null,'bar');bar.style.width=Math.max(4,v.viewCount/max*140)+'px';n.append(bar);
-  $('views').append(row([v.title,new Date(v.publishedAt).toLocaleDateString('en-IN'),n,v.likeCount]))});
- const runs=[...(d.runs||[])].reverse();runs.forEach(r=>$('runrows').append(row([when(r.startedAt),r.made,r.failed,r.note])));
- if(!runs.length)$('runrows').append(row(['No automatic runs yet','','','']));
-}).catch(()=>$('list').append(el('p','Could not load data.')));
+ const vids=[...d.videos].reverse(),ch=d.channel?.videos||[],s=d.setup||{};
+ [['YouTube auto-upload',s.youtube],['Claude scripts',s.claude],['Auto publish',s.autoPublish]].forEach(([k,on])=>$('setup').append(el('span',k+(on?' on':' not set up yet'),on?'on':'')));
+ $('nextnote').textContent=s.youtube?'The studio starts a new batch every morning.':'The line checks in every morning. It starts making videos once YouTube is connected.';
+ [['Videos made',vids.filter(x=>x.status!=='failed').length],['Sent to YouTube',vids.filter(x=>x.youtubeId).length],['Channel views',ch.reduce((a,x)=>a+x.viewCount,0).toLocaleString('en-IN')],['Channel likes',ch.reduce((a,x)=>a+x.likeCount,0).toLocaleString('en-IN')]]
+  .forEach(([k,n])=>{const c=el('div');c.append(el('span',n,'big'),el('span',k));$('numbers').append(c)});
+ vids.forEach(x=>{const row=el('article',null,'row'),info=el('div');
+  const live=x.youtubeId&&/^[\w-]{11}$/.test(x.youtubeId)&&x.status==='scheduled'&&x.publishAt&&new Date(x.publishAt)<=new Date();
+  if(live){const f=el('iframe');f.src='https://www.youtube.com/embed/'+x.youtubeId;f.loading='lazy';f.allowFullscreen=true;f.title=x.title;row.append(f)}
+  else if(/^videos\/[\w-]+\.mp4$/.test(x.file||'')){const p=el('video');p.src=x.file;p.controls=true;p.preload='metadata';p.playsInline=true;if(x.id==='short-001')p.poster='assets/poster.jpg';row.append(p)}
+  else{const i=el('img');i.src='assets/poster.jpg';i.alt='';row.append(i)}
+  info.append(el('h3',x.title),el('span',live?'Published':labels[x.status]||x.status,'tag'+(x.status==='failed'?' bad':'')),el('span',[x.niche,x.seconds&&x.seconds+' seconds',x.publishAt&&'publish time '+when(x.publishAt)].filter(Boolean).join(', ')));
+  const ol=el('ol',null,'chain');x.steps.forEach(t=>{const li=el('li',null,t.ok?'':'no');li.append(el('strong',t.name),document.createTextNode(t.detail));ol.append(li)});info.append(ol);row.append(info);$('list').append(row)});
+ if(!vids.length)$('list').append(el('p','No videos yet. The first one appears after the first run.','sub'));
+ $('asof').textContent=d.channel?.asOf?'Public videos on the channel, counted '+when(d.channel.asOf)+'.':'View counts appear after YouTube is connected.';
+ const draw=m=>{$('bars').replaceChildren();const max=Math.max(1,...ch.map(x=>x[m]));[...ch].sort((a,b)=>b[m]-a[m]).forEach(x=>{const r=el('div',null,'bar'),w=el('div'),i=el('i');i.style.width=x[m]/max*100+'%';w.append(i);r.append(el('span',x.title),w,el('b',x[m]));$('bars').append(r)})};
+ draw('viewCount');document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.toggle button').forEach(o=>o.setAttribute('aria-pressed',o===b));draw(b.dataset.m)});
+ const runs=[...(d.runs||[])].reverse();(runs.length?runs.map(r=>[when(r.startedAt),r.made,r.failed,r.note]):[['No automatic runs yet','','','']]).forEach(c=>{const tr=el('tr');c.forEach(y=>tr.append(el('td',y)));$('runrows').append(tr)});
+}).catch(()=>$('list').append(el('p','Could not load the studio data. Refresh the page to try again.','sub')));
 </script></body></html>
