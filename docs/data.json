@@ -1,0 +1,111 @@
+{
+ "videos": [
+  {
+   "id": "short-001",
+   "title": "3 Facts That Sound FAKE But Are True",
+   "niche": "surprising facts",
+   "factId": "history-manual",
+   "created": "2026-12-25T13:00:00+05:30",
+   "status": "scheduled",
+   "youtubeId": "-eumd_ZB7zo",
+   "publishAt": "2026-12-26T06:30:00+05:30",
+   "seconds": 25.1,
+   "steps": [
+    {
+     "name": "Niche research",
+     "detail": "Web search and vidIQ, done with Claude in chat",
+     "ok": true
+    },
+    {
+     "name": "Script",
+     "detail": "Three facts written by Claude",
+     "ok": true
+    },
+    {
+     "name": "Video",
+     "detail": "Python and FFmpeg with Kokoro voiceover",
+     "ok": true
+    },
+    {
+     "name": "Upload",
+     "detail": "Scheduled through vidIQ",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "runs": [],
+ "channel": {
+  "asOf": "2026-12-25T13:25:00+05:30",
+  "videos": [
+   {
+    "videoId": "Qkv6ROPUe4I",
+    "title": "Top 3 Funniest Moments in GTA 6 So Far",
+    "publishedAt": "2026-11-24",
+    "viewCount": 2,
+    "likeCount": 0
+   },
+   {
+    "videoId": "D79I1wzddsY",
+    "title": "MrBeast Actually Landed a Plane Here?!",
+    "publishedAt": "2026-11-23",
+    "viewCount": 350,
+    "likeCount": 5
+   },
+   {
+    "videoId": "WIn174li2Is",
+    "title": "Best Moment in GTA 6 Yet!",
+    "publishedAt": "2026-11-22",
+    "viewCount": 5,
+    "likeCount": 0
+   },
+   {
+    "videoId": "6kWbLURcMf0",
+    "title": "Top 5 CRAZIEST GTA 6 Moments!",
+    "publishedAt": "2026-11-22",
+    "viewCount": 296,
+    "likeCount": 9
+   },
+   {
+    "videoId": "zPBMSgca4tM",
+    "title": "Ranking the BEST Parachute Moments!",
+    "publishedAt": "2026-11-13",
+    "viewCount": 5,
+    "likeCount": 0
+   },
+   {
+    "videoId": "7aDwRW039wA",
+    "title": "Ranking funniest animal moments",
+    "publishedAt": "2026-11-10",
+    "viewCount": 2,
+    "likeCount": 0
+   },
+   {
+    "videoId": "L-5M-s5Hya0",
+    "title": "Guess It Right or Get Soaked!",
+    "publishedAt": "2026-11-09",
+    "viewCount": 5,
+    "likeCount": 0
+   },
+   {
+    "videoId": "9U4tU1HQZ60",
+    "title": "Ranking bike stunts 2026",
+    "publishedAt": "2026-11-09",
+    "viewCount": 11,
+    "likeCount": 0
+   },
+   {
+    "videoId": "-uH7uS2AT0Y",
+    "title": "Ranking bike stunt fails that went totally wrong!",
+    "publishedAt": "2026-11-08",
+    "viewCount": 4,
+    "likeCount": 0
+   }
+  ]
+ },
+ "setup": {
+  "youtube": false,
+  "claude": false,
+  "autoPublish": false
+ }
+}

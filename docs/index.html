@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Studio: automated YouTube Shorts, tracked end to end</title>
+<style>
+:root{--bg:#0e0e14;--card:#181822;--line:#2b2b3a;--ink:#f3f3f8;--mut:#a0a0b4;--acc:#ffd60a;--ok:#4cd28b;--bad:#ff7a70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header,main,footer{max-width:1040px;margin:auto;padding:16px}nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+nav a{color:var(--mut);text-decoration:none;margin-right:14px}h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:36px 0 12px}h2{margin:44px 0 12px}
+.mut{color:var(--mut)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.card b.num{display:block;font-size:30px;color:var(--acc)}
+.pill{border:1px solid currentColor;border-radius:99px;padding:1px 10px;font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+video,iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:10px;background:#000}
+ol{padding-left:20px}a{color:var(--acc)}.bar{height:8px;background:var(--acc);border-radius:9px;margin-top:4px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+</style></head><body>
+<header><nav><strong>▶ Shorts Studio</strong><span><a href="#how">How it works</a><a href="#videos">Videos</a><a href="#analytics">Analytics</a><a href="#runs">Runs</a></span></nav>
+<h1>From idea to YouTube Short,<br>every step tracked.</h1>
+<p class="mut">Picks a niche, writes a script, makes a voiced vertical video, uploads it and follows its views.</p>
+<div id="setup"></div></header>
+<main>
+<div class="grid" id="tiles"></div>
+<h2 id="how">How it works</h2>
+<div class="grid">
+<div class="card"><h3>1. Research</h3><p class="mut">Compares views of this week's top Shorts across your niches. Before YouTube is connected it rotates the list.</p></div>
+<div class="card"><h3>2. Script</h3><p class="mut">Claude writes and fact-checks it. Without an API key a small built-in fact bank is used.</p></div>
+<div class="card"><h3>3. Video</h3><p class="mut">Animation, captions, music and a free open-source voice.</p></div>
+<div class="card"><h3>4. Upload and track</h3><p class="mut">Uploads to YouTube, private or scheduled, then records public view counts daily.</p></div></div>
+<h2 id="videos">Video pipeline</h2><div class="grid" id="list"></div>
+<h2 id="analytics">Analytics</h2><p class="mut" id="asof"></p><div class="card scroll"><table><thead><tr><th>Video</th><th>Published</th><th>Views</th><th>Likes</th></tr></thead><tbody id="views"></tbody></table></div>
+<h2 id="runs">Automation runs</h2><div class="card scroll"><table><thead><tr><th>Started</th><th>Made</th><th>Failed</th><th>Note</th></tr></thead><tbody id="runrows"></tbody></table></div>
+<p><a href="https://github.com/talentwowus/ytauto/actions/workflows/daily.yml">Owner: run now or see logs on GitHub</a> · <a href="https://github.com/talentwowus/ytauto/blob/main/DOCUMENTATION.md">Documentation</a></p>
+</main><footer class="mut">Shorts Studio prototype</footer>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const when=s=>s?new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
+const row=c=>{const r=el('tr');c.forEach(x=>{const d=el('td');d.append(x instanceof Node?x:String(x??''));r.append(d)});return r};
+const labels={failed:'Failed',ready:'Made, not uploaded','uploaded-private':'Uploaded, private',scheduled:'Scheduled or published'};
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
+ const vids=[...d.videos].reverse(),ch=d.channel?.videos||[];
+ [['Videos made',vids.filter(v=>v.status!=='failed').length],['Sent to YouTube',vids.filter(v=>v.youtubeId).length],['Channel views',ch.reduce((a,v)=>a+v.viewCount,0).toLocaleString('en-IN')],['Failed',vids.filter(v=>v.status==='failed').length]]
+  .forEach(([k,v])=>{const c=el('div',k,'card');c.append(el('b',v,'num'));$('tiles').append(c)});
+ const s=d.setup||{};[['YouTube auto-upload',s.youtube],['Claude scripts',s.claude],['Auto publish',s.autoPublish]].forEach(([k,on])=>$('setup').append(el('span',k+': '+(on?'on':'not yet'),'pill '+(on?'ok':'bad')),' '));
+ vids.forEach(v=>{const c=el('div',null,'card');
+  if(v.youtubeId&&!(v.publishAt&&new Date(v.publishAt)>new Date())&&v.status!=='uploaded-private'&&/^[\w-]{11}$/.test(v.youtubeId)){const f=el('iframe');f.src='https://www.youtube.com/embed/'+v.youtubeId;f.loading='lazy';f.allowFullscreen=true;f.title=v.title;c.append(f)}
+  else if(/^videos\/[\w-]+\.mp4$/.test(v.file||'')){const p=el('video');p.src=v.file;p.controls=true;p.preload='metadata';p.playsInline=true;c.append(p)}
+  c.append(el('h3',v.title),el('span',labels[v.status]||v.status,'pill '+(v.status==='failed'?'bad':'ok')),el('p',[v.niche,v.seconds&&v.seconds+' s',v.publishAt&&'Publishes '+when(v.publishAt)].filter(Boolean).join(' · '),'mut'));
+  const ol=el('ol');v.steps.forEach(t=>{const li=el('li');li.append(el('strong',t.name+' '+(t.ok?'✓':'•'),t.ok?'ok':'bad'),el('div',t.detail,'mut'));ol.append(li)});c.append(ol);$('list').append(c)});
+ const max=Math.max(1,...ch.map(v=>v.viewCount));$('asof').textContent=d.channel?.asOf?'Public videos, data from '+when(d.channel.asOf):'No data yet';
+ [...ch].sort((a,b)=>b.viewCount-a.viewCount).forEach(v=>{const n=el('div',v.viewCount),bar=el('div',null,'bar');bar.style.width=Math.max(4,v.viewCount/max*140)+'px';n.append(bar);
+  $('views').append(row([v.title,new Date(v.publishedAt).toLocaleDateString('en-IN'),n,v.likeCount]))});
+ const runs=[...(d.runs||[])].reverse();runs.forEach(r=>$('runrows').append(row([when(r.startedAt),r.made,r.failed,r.note])));
+ if(!runs.length)$('runrows').append(row(['No automatic runs yet','','','']));
+}).catch(()=>$('list').append(el('p','Could not load data.')));
+</script></body></html>

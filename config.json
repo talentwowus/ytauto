@@ -1,0 +1,9 @@
+{
+  "videos_per_day": 2,
+  "publish_times_ist": ["18:00", "20:30"],
+  "auto_publish": false,
+  "altered_content_label": true,
+  "voice": "bm_george",
+  "claude_model": "claude-sonnet-5-6",
+  "niches": ["space facts", "animal facts", "history facts", "human body facts", "ocean facts", "technology facts"]
+}
