@@ -35,7 +35,14 @@
    "file": "videos/short-001.mp4"
   }
  ],
- "runs": [],
+ "runs": [
+  {
+   "startedAt": "2026-12-26T07:41:42+05:30",
+   "made": 0,
+   "failed": 0,
+   "note": "Waiting for YouTube setup; no videos made"
+  }
+ ],
  "channel": {
   "asOf": "2026-12-25T13:25:00+05:30",
   "videos": [
